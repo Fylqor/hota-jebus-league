@@ -1,4 +1,4 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 const express = require('express');
 const { Pool } = require('pg');
 const cron = require('node-cron');
