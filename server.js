@@ -164,6 +164,46 @@ async function processLeagueCycleEnd(leagueName) {
 
 cron.schedule('59 23 * * 0', () => processLeagueCycleEnd('bronze'), { timezone: 'Europe/Moscow' });
 startDonationAlertsListener();
-if (tgBot) tgBot.launch().catch(console.error);
+if (tgBot) {
+  tgBot.start(async (ctx) => {
+    const parts = ctx.message.text.split(' ');
+    const hotaNick = parts[1] ? parts[1].trim() : (ctx.from.username || 'Player_' + ctx.from.id);
+    const tgId = ctx.from.id;
+    const tgUser = ctx.from.username || '';
+
+    try {
+      const existing = await pool.query('SELECT id, hota_nickname FROM users WHERE telegram_id = $1', [tgId]);
+      if (existing.rows.length > 0) {
+        return ctx.reply(`Вы уже привязаны как ${existing.rows[0].hota_nickname}!\n\nЧтобы привязать Twitch-канал, отправьте команду:\n/twitch ваш_ник_на_twitch`);
+      }
+
+      const newUser = await pool.query(
+        'INSERT INTO users (username, password_hash, telegram_id, telegram_username, hota_nickname, referral_code) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
+        [hotaNick, 'tg_auth', tgId, tgUser, hotaNick, hotaNick.toUpperCase()]
+      );
+
+      const season = (await pool.query('SELECT id FROM seasons WHERE is_active = TRUE LIMIT 1')).rows[0];
+      if (season) {
+        await pool.query('INSERT INTO season_players (season_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [season.id, newUser.rows[0].id]);
+      }
+
+      ctx.reply(` Аккаунт ${hotaNick} успешно зарегистрирован и привязан к Telegram!\n\n Если у вас есть Twitch, привяжите его командой:\n/twitch ссылка_на_канал`);
+    } catch (e) {
+      ctx.reply('Ошибка привязки (возможно, этот ник уже занят). Попробуйте: /start ДругойНик');
+    }
+  });
+
+  tgBot.command('twitch', async (ctx) => {
+    const raw = ctx.message.text.replace('/twitch', '').trim();
+    if (!raw) return ctx.reply('Укажите ник или ссылку после команды. Пример:\n/twitch fylqor');
+
+    const twitchUrl = raw.startsWith('http') ? raw : ('https://www.' + 'twitch.tv' + '/' + raw.replace('@', ''));
+    await pool.query('UPDATE users SET is_streamer = TRUE, stream_url = $1 WHERE telegram_id = $2', [twitchUrl, ctx.from.id]);
+    ctx.reply(` Канал Twitch успешно привязан: ${twitchUrl}\nТеперь ваш статус стримера отображается в лиге!`);
+  });
+
+  tgBot.launch().catch(console.error);
+}
 app.listen(process.env.PORT || 3000, () => console.log('Server running'));
+
 
