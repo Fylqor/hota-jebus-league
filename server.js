@@ -1,76 +1,34 @@
 ﻿require('dotenv').config();
 const express = require('express');
-const crypto = require('crypto');
 const { Pool } = require('pg');
 const cron = require('node-cron');
 const { Telegraf } = require('telegraf');
-const { Client, GatewayIntentBits, ChannelType, PermissionsBitField } = require('discord.js');
 const Centrifuge = require('centrifuge');
 const WebSocket = require('ws');
 
 const app = express();
-app.use(express.json({ verify: (req, res, buf) => { req.rawBody = buf; } }));
+app.use(express.json());
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Headers', 'Content-Type');
+  next();
+});
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const tgBot = new Telegraf(process.env.TELEGRAM_BOT_TOKEN);
-const discordClient = new Client({ intents: [GatewayIntentBits.Guilds] });
-
-if (process.env.DISCORD_BOT_TOKEN) {
-  discordClient.login(process.env.DISCORD_BOT_TOKEN).catch(console.error);
-}
+const tgBot = new Telegraf(process.env.TELEGRAM_BOT_TOKEN || '');
 
 app.get('/', (req, res) => res.json({ status: 'ok', project: 'HoMM3 Jebus Cross League API' }));
 
-app.post('/api/webhooks/tribute', async (req, res) => {
-  const signature = req.headers['trbt-signature'];
-  const expectedSig = crypto.createHmac('sha256', process.env.TRIBUTE_API_KEY || '').update(req.rawBody).digest('hex');
-  if (signature !== expectedSig) return res.status(401).json({ error: 'Invalid signature' });
-
-  const { name, payload } = req.body;
-  if (name !== 'new_digital_product') return res.sendStatus(200);
-
-  const { telegram_user_id, product_id, amount, transaction_id } = payload;
-  const amountRub = Number(amount);
-  const toPrizePool = amountRub * 0.75;
-
-  const client = await pool.connect();
+app.get('/api/season/current', async (req, res) => {
   try {
-    await client.query('BEGIN');
-    const dupCheck = await client.query('SELECT id FROM transactions WHERE external_tx_id = $1', [transaction_id]);
-    if (dupCheck.rows.length > 0) { await client.query('ROLLBACK'); return res.sendStatus(200); }
-
-    const userRes = await client.query('SELECT id, referred_by_user_id FROM users WHERE telegram_id = $1', [telegram_user_id]);
-    if (userRes.rows.length === 0) throw new Error('User not found');
-    const user = userRes.rows[0];
-
-    const seasonRes = await client.query('SELECT id FROM seasons WHERE is_active = TRUE LIMIT 1');
-    const seasonId = seasonRes.rows[0].id;
-
-    await client.query(
-      'INSERT INTO transactions (season_id, user_id, source, external_tx_id, amount_rub, added_to_pool_rub, pass_tier) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-      [seasonId, user.id, 'tribute', transaction_id, amountRub, toPrizePool, product_id]
-    );
-    await client.query('UPDATE seasons SET total_prize_pool = total_prize_pool + $1 WHERE id = $2', [toPrizePool, seasonId]);
-
-    let targetLeague = product_id === 'silver_pass' ? 'silver' : product_id === 'gold_pass' ? 'gold' : 'bronze';
-    await client.query('UPDATE season_players SET league = $1, is_ticket_active = TRUE, cycles_in_league = 1 WHERE season_id = $2 AND user_id = $3', [targetLeague, seasonId, user.id]);
-
-    if (user.referred_by_user_id) {
-      await client.query('UPDATE users SET partner_balance_rub = partner_balance_rub + $1 WHERE id = $2', [amountRub * 0.10, user.referred_by_user_id]);
-    }
-    await client.query('COMMIT');
-
-    if (process.env.TELEGRAM_BOT_TOKEN) {
-      await tgBot.telegram.sendMessage(telegram_user_id, `Оплата билета (${amountRub} руб) подтверждена! Доступ в лигу открыт (действует 2 цикла).`);
-    }
-    res.sendStatus(200);
-  } catch (err) {
-    await client.query('ROLLBACK');
-    res.status(500).json({ error: err.message });
-  } finally {
-    client.release();
+    const s = (await pool.query('SELECT * FROM seasons WHERE is_active = TRUE LIMIT 1')).rows[0];
+    const bounties = (await pool.query("SELECT * FROM bounties WHERE season_id = $1 AND status = 'open' ORDER BY id DESC", [s?.id])).rows;
+    res.json({ season: s, bounties });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
+
 function startDonationAlertsListener() {
   if (!process.env.DA_CENTRIFUGO_TOKEN) return;
   const centrifuge = new Centrifuge('wss://https://donationalerts.com', { websocket: WebSocket });
@@ -79,15 +37,52 @@ function startDonationAlertsListener() {
   centrifuge.subscribe('$alerts:donation', async (message) => {
     const d = message.data;
     const amountRub = Number(d.amount_in_user_currency);
-    if (amountRub < 200) return;
+    const text = (d.message || '').trim();
+    const upperText = text.toUpperCase();
 
-    const netAmount = amountRub * 0.75;
-    const text = d.message || '';
-    const isChallenge = text.toLowerCase().includes('#челлендж');
+    const isTicket = upperText.includes('#БИЛЕТ_');
+    const isFund = upperText.includes('#ФОНД');
+    const isChallenge = upperText.includes('#ЧЕЛЛЕНДЖ');
+    if (!isTicket && !isFund && !isChallenge) return;
 
     const seasonRes = await pool.query('SELECT id FROM seasons WHERE is_active = TRUE LIMIT 1');
     if (seasonRes.rows.length === 0) return;
     const seasonId = seasonRes.rows[0].id;
+
+    const dupCheck = await pool.query('SELECT id FROM transactions WHERE external_tx_id = $1', [`da_${d.id}`]);
+    if (dupCheck.rows.length > 0) return;
+
+    const netAmount = amountRub * 0.75;
+
+    if (isTicket) {
+      let targetLeague = null;
+      if (upperText.includes('#БИЛЕТ_БРОНЗА') && amountRub >= 25) targetLeague = 'bronze';
+      if (upperText.includes('#БИЛЕТ_СЕРЕБРО') && amountRub >= 100) targetLeague = 'silver';
+      if (upperText.includes('#БИЛЕТ_ЗОЛОТО') && amountRub >= 150) targetLeague = 'gold';
+      if (!targetLeague) return;
+
+      const userRes = await pool.query('SELECT id, telegram_id, referred_by_user_id FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(hota_nickname) = LOWER($1)', [d.username.trim()]);
+      const user = userRes.rows[0];
+
+      await pool.query(
+        'INSERT INTO transactions (season_id, user_id, source, external_tx_id, amount_rub, added_to_pool_rub, pass_tier, donor_name, message) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+        [seasonId, user?.id || null, 'donationalerts', `da_${d.id}`, amountRub, netAmount, targetLeague, d.username, text]
+      );
+      await pool.query('UPDATE seasons SET total_prize_pool = total_prize_pool + $1 WHERE id = $2', [netAmount, seasonId]);
+
+      if (user) {
+        await pool.query('UPDATE season_players SET league = $1, is_ticket_active = TRUE, cycles_in_league = 1 WHERE season_id = $2 AND user_id = $3', [targetLeague, seasonId, user.id]);
+        if (user.referred_by_user_id) {
+          await pool.query('UPDATE users SET partner_balance_rub = partner_balance_rub + $1 WHERE id = $2', [amountRub * 0.10, user.referred_by_user_id]);
+        }
+        if (user.telegram_id && process.env.TELEGRAM_BOT_TOKEN) {
+          tgBot.telegram.sendMessage(user.telegram_id, ` Билет (${targetLeague.toUpperCase()}, ${amountRub} ₽) активирован! Доступ открыт на 2 цикла.`).catch(console.error);
+        }
+      }
+      return;
+    }
+
+    if (amountRub < 200) return;
 
     const txRes = await pool.query(
       'INSERT INTO transactions (season_id, source, external_tx_id, amount_rub, added_to_pool_rub, donor_name, message) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
@@ -96,13 +91,12 @@ function startDonationAlertsListener() {
 
     if (isChallenge) {
       await pool.query('INSERT INTO bounties (season_id, transaction_id, creator_name, description, reward_rub) VALUES ($1, $2, $3, $4, $5)', [seasonId, txRes.rows[0].id, d.username, text, netAmount]);
-    } else {
+    } else if (isFund) {
       await pool.query('UPDATE seasons SET total_prize_pool = total_prize_pool + $1 WHERE id = $2', [netAmount, seasonId]);
     }
   });
   centrifuge.connect();
 }
-
 app.post('/api/matches/:id/finish', async (req, res) => {
   const { winnerId, gameDay } = req.body;
   const matchId = req.params.id;
@@ -111,8 +105,7 @@ app.post('/api/matches/:id/finish', async (req, res) => {
     return res.json({ status: 'disputed', reason: 'Слишком ранний день победы. Отправлено судье.' });
   }
 
-  const matchRes = await pool.query('SELECT * FROM matches WHERE id = $1', [matchId]);
-  const match = matchRes.rows[0];
+  const match = (await pool.query('SELECT * FROM matches WHERE id = $1', [matchId])).rows[0];
   const loserId = match.red_player_id === winnerId ? match.blue_player_id : match.red_player_id;
 
   const pWin = (await pool.query('SELECT * FROM season_players WHERE season_id = $1 AND user_id = $2', [match.season_id, winnerId])).rows[0];
