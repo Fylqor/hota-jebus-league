@@ -189,7 +189,7 @@ if (tgBot) {
 
       ctx.reply(` Аккаунт ${hotaNick} успешно зарегистрирован и привязан к Telegram!\n\n Если у вас есть Twitch, привяжите его командой:\n/twitch ссылка_на_канал`);
     } catch (e) {
-      ctx.reply('Ошибка привязки (возможно, этот ник уже занят). Попробуйте: /start ДругойНик');
+      ctx.reply('Ошибка базы: ' + e.message);
     }
   });
 
@@ -205,6 +205,7 @@ if (tgBot) {
   tgBot.launch().catch(console.error);
 }
 app.listen(process.env.PORT || 3000, () => console.log('Server running'));
+
 
 
 
