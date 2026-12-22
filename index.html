@@ -1,0 +1,393 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HoMM3 HotA: Jebus Cross League  FACEIT Платформа</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --card: #131823;
+    --card-hover: #19202e;
+    --border: #252e42;
+    --gold: #f5b942;
+    --gold-dim: rgba(245, 185, 66, 0.15);
+    --silver: #94a3b8;
+    --bronze: #cd7f32;
+    --text: #e2e8f0;
+    --muted: #8b9bb4;
+    --accent: #3b82f6;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.5; }
+  a { color: var(--gold); text-decoration: none; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+  header { background: #0f131c; border-bottom: 1px solid var(--border); padding: 14px 0; position: sticky; top: 0; z-index: 50; }
+  .nav-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .logo { font-size: 19px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab-btn { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
+  .tab-btn:hover { color: #fff; background: var(--card); }
+  .tab-btn.active { background: var(--gold-dim); color: var(--gold); border-color: rgba(245, 185, 66, 0.4); }
+  .hero-bar { background: linear-gradient(135deg, #161d2b 0%, #1d1812 100%); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 20px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: center; }
+  .bank-box { background: rgba(245, 185, 66, 0.08); border: 1px solid rgba(245, 185, 66, 0.35); border-radius: 12px; padding: 14px 18px; }
+  .bank-label { font-size: 12px; text-transform: uppercase; color: var(--gold); font-weight: 700; letter-spacing: 0.8px; }
+  .bank-amount { font-size: 30px; font-weight: 900; color: #fff; margin: 4px 0; }
+  .btn { background: var(--gold); color: #0b0e14; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .section { display: none; padding-bottom: 40px; }
+  .section.active { display: block; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; margin-top: 16px; }
+  .league-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .league-img { width: 100%; height: 185px; object-fit: cover; border-bottom: 1px solid var(--border); }
+  .league-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .badge-bronze { background: rgba(205, 127, 50, 0.2); color: #e09f5a; }
+  .badge-silver { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+  .badge-gold { background: rgba(245, 185, 66, 0.2); color: var(--gold); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  .top5-row { background: rgba(16, 185, 129, 0.08); }
+  .risk-row { background: rgba(239, 68, 68, 0.08); }
+  input[type="text"], input[type="number"], select { background: #0b0e14; border: 1px solid var(--border); color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 14px; width: 100%; }
+  .bracket { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 14px; }
+  .match-box { background: #0e121b; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .match-player { display: flex; justify-content: space-between; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+  .match-player:hover { background: var(--card); }
+  .match-player.winner { background: rgba(245, 185, 66, 0.15); color: var(--gold); font-weight: 700; }
+  footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--muted); font-size: 13px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav-wrap">
+    <div class="logo"> HoMM3 HotA: JEBUS LEAGUE</div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('leagues', this)">Пирамида лиг</button>
+      <button class="tab-btn" onclick="switchTab('playoff', this)">Сетка Play-off</button>
+      <button class="tab-btn" onclick="switchTab('match', this)">Поиск матча (FACEIT)</button>
+      <button class="tab-btn" onclick="switchTab('donate', this)">Фонд и Челленджи</button>
+      <button class="tab-btn" onclick="switchTab('ref', this)">Рефералы и Стримеры</button>
+      <button class="tab-btn" onclick="switchTab('rules', this)"> Регламент</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero-bar">
+    <div class="bank-box">
+      <div class="bank-label"> Призовой фонд Золотой лиги</div>
+      <div class="bank-amount" id="prizePoolDisplay">18 450 ₽</div>
+      <div style="font-size:12px; color:var(--muted);">Разыгрывается среди Топ-8 в финале сезона</div>
+    </div>
+    <div>
+      <div style="font-size:13px; color:var(--muted);">Ваш профиль HotA:</div>
+      <div style="font-size:18px; font-weight:700; margin:2px 0;">Fylqor <span class="badge badge-bronze">Бронза  Цикл 1/2</span></div>
+      <div style="font-size:13px; color:var(--muted);">Калибровка: <b>10 / 10</b>  Рейтинг Эло: <b style="color:var(--gold);">1245</b></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn" onclick="switchTab('match', document.querySelectorAll('.tab-btn')[2])"> Найти соперника</button>
+      <a href="#rules" onclick="switchTab('rules', document.querySelectorAll('.tab-btn')[5]); return false;" style="font-size:12px; text-align:center;">Правила и официальный регламент </a>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 1: ПИРАМИДА ЛИГ -->
+  <div id="tab-leagues" class="section active">
+    <h2 style="margin-bottom:6px;">Турнирная пирамида и ступени входа</h2>
+    <p style="color:var(--muted); font-size:14px;">После 10 матчей бесплатной калибровки все игроки распределяются в Бронзу по рейтингу Эло. Каждый билет действует 2 цикла (основной + Второй шанс).</p>
+    <div class="grid-3">
+      <div class="league-card">
+        <img src="bronze.jpg" alt="Бронзовая лига" class="league-img" />
+        <div class="league-body">
+          <div>
+            <span class="badge badge-bronze">Цикл: 1 неделя (ПнВс)</span>
+            <h3 style="margin:8px 0;">1. Бронзовая лига</h3>
+            <p style="font-size:13px; color:var(--muted);">Стартовый дивизион после 10 игр калибровки. В воскресенье Топ-5 игроков переходят в Серебро. Билет действует 2 недели.</p>
+          </div>
+          <div style="margin-top:14px;">
+            <div style="font-size:20px; font-weight:800; margin-bottom:8px;">Билет: 50 ₽ <span style="font-size:12px; color:var(--green); font-weight:400;">(25 ₽ по ссылке друга)</span></div>
+            <button class="btn" style="width:100%;" onclick="openPayModal('Бронзовая лига', 50, '#БИЛЕТ_БРОНЗА')">Купить билет в Бронзу (50 ₽)</button>
+            <div style="text-align:center; margin-top:6px;"><a href="#rules" onclick="switchTab('rules', document.querySelectorAll('.tab-btn')[5]); return false;" style="font-size:11px; color:var(--muted);">Условия участия в Регламенте</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="league-card">
+        <img src="silver.jpg" alt="Серебряная лига" class="league-img" />
+        <div class="league-body">
+          <div>
+            <span class="badge badge-silver">Цикл: 3 недели</span>
+            <h3 style="margin:8px 0;">2. Серебряная лига</h3>
+            <p style="font-size:13px; color:var(--muted);">Накопительный дивизион для Топ-5 из еженедельных циклов Бронзы. По итогам 3 недель Топ-5 выходят в Золотую лигу.</p>
+          </div>
+          <div style="margin-top:14px;">
+            <div style="font-size:20px; font-weight:800; margin-bottom:8px;">Билет: 100 ₽</div>
+            <button class="btn" style="width:100%;" onclick="openPayModal('Серебряная лига', 100, '#БИЛЕТ_СЕРЕБРО')">Купить билет в Серебро (100 ₽)</button>
+            <div style="text-align:center; margin-top:6px;"><a href="#rules" onclick="switchTab('rules', document.querySelectorAll('.tab-btn')[5]); return false;" style="font-size:11px; color:var(--muted);">Условия участия в Регламенте</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="league-card" style="border-color: rgba(245, 185, 66, 0.5);">
+        <img src="gold.jpg" alt="Золотая лига" class="league-img" />
+        <div class="league-body">
+          <div>
+            <span class="badge badge-gold">Цикл: 2 месяца  Финал</span>
+            <h3 style="margin:8px 0; color:var(--gold);">3. Золотая лига</h3>
+            <p style="font-size:13px; color:var(--muted);">Элитный дивизион. Топ-8 по итогам сезона разыгрывают весь призовой фонд (50% / 25% / 15% / 10%). Обязателен стрим в Discord.</p>
+          </div>
+          <div style="margin-top:14px;">
+            <div style="font-size:20px; font-weight:800; margin-bottom:8px; color:var(--gold);">Билет: 150 ₽</div>
+            <button class="btn" style="width:100%;" onclick="openPayModal('Золотая лига', 150, '#БИЛЕТ_ЗОЛОТО')">Купить билет в Золото (150 ₽)</button>
+            <div style="text-align:center; margin-top:6px;"><a href="#rules" onclick="switchTab('rules', document.querySelectorAll('.tab-btn')[5]); return false;" style="font-size:11px; color:var(--muted);">Условия участия в Регламенте</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h3>Текущая таблица Бронзовой лиги (Топ-5 проходят в Серебро)</h3>
+      <table>
+        <thead><tr><th>Место</th><th>Игрок (HotA)</th><th>Эло</th><th>В / П</th><th>Статус цикла</th></tr></thead>
+        <tbody>
+          <tr class="top5-row"><td>#1 </td><td><b>Fylqor</b></td><td><b>1245</b></td><td>7 / 3</td><td><span class="badge badge-bronze">Цикл 1/2  Зона выхода</span></td></tr>
+          <tr class="top5-row"><td>#2 </td><td>CragHack_Pro</td><td>1228</td><td>6 / 4</td><td><span class="badge badge-bronze">Цикл 1/2  Зона выхода</span></td></tr>
+          <tr class="top5-row"><td>#3 </td><td>SolmyrChain</td><td>1210</td><td>6 / 4</td><td><span class="badge badge-bronze">Цикл 2/2 (Второй шанс)</span></td></tr>
+          <tr class="top5-row"><td>#4 </td><td>GunnarLogistics</td><td>1195</td><td>5 / 5</td><td><span class="badge badge-bronze">Цикл 1/2  Зона выхода</span></td></tr>
+          <tr class="top5-row"><td>#5 </td><td>TazarArmor</td><td>1182</td><td>5 / 5</td><td><span class="badge badge-bronze">Цикл 1/2  Зона выхода</span></td></tr>
+          <tr class="risk-row"><td>#6 </td><td>LunaFireWall</td><td>1160</td><td>4 / 6</td><td><span style="color:var(--red); font-size:12px;">Цикл 2/2  Риск вылета в калибровку</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div id="tab-playoff" class="section">
+    <div class="card">
+      <h2>Финальная сетка Золотой лиги (Топ-8  Посев по Эло)</h2>
+      <p style="color:var(--muted); font-size:13px;">Распределение призовых: <b>1 место  50%</b>, <b>2 место  25%</b>, <b>3 место  15%</b>, <b>4 место  10%</b>. Кликайте по игрокам в 1/4, чтобы симулировать сетку.</p>
+      <div class="bracket">
+        <div>
+          <h4 style="color:var(--muted); margin-bottom:8px;">1/4 Финала (Посев Эло)</h4>
+          <div class="match-box">
+            <div class="match-player winner" onclick="pickSemi(0, '#1 SirMullich (1540)')"><span>#1 SirMullich</span><span>1540</span></div>
+            <div class="match-player" onclick="pickSemi(0, '#8 KyrreBow (1410)')"><span>#8 KyrreBow</span><span>1410</span></div>
+          </div>
+          <div class="match-box">
+            <div class="match-player winner" onclick="pickSemi(1, '#4 DessarBlitz (1485)')"><span>#4 DessarBlitz</span><span>1485</span></div>
+            <div class="match-player" onclick="pickSemi(1, '#5 MephalaDef (1460)')"><span>#5 MephalaDef</span><span>1460</span></div>
+          </div>
+          <div class="match-box">
+            <div class="match-player winner" onclick="pickSemi(2, '#2 ValeskaArch (1520)')"><span>#2 ValeskaArch</span><span>1520</span></div>
+            <div class="match-player" onclick="pickSemi(2, '#7 IvorElves (1425)')"><span>#7 IvorElves</span><span>1425</span></div>
+          </div>
+          <div class="match-box">
+            <div class="match-player winner" onclick="pickSemi(3, '#3 NeelaArmorer (1495)')"><span>#3 NeelaArmorer</span><span>1495</span></div>
+            <div class="match-player" onclick="pickSemi(3, '#6 AlamarRes (1440)')"><span>#6 AlamarRes</span><span>1440</span></div>
+          </div>
+        </div>
+        <div>
+          <h4 style="color:var(--muted); margin-bottom:8px;">1/2 Финала</h4>
+          <div class="match-box">
+            <div class="match-player" id="semi0" onclick="pickFinal(0)">#1 SirMullich (1540)</div>
+            <div class="match-player" id="semi1" onclick="pickFinal(1)">#4 DessarBlitz (1485)</div>
+          </div>
+          <div class="match-box" style="margin-top:46px;">
+            <div class="match-player" id="semi2" onclick="pickFinal(2)">#2 ValeskaArch (1520)</div>
+            <div class="match-player" id="semi3" onclick="pickFinal(3)">#3 NeelaArmorer (1495)</div>
+          </div>
+        </div>
+        <div>
+          <h4 style="color:var(--gold); margin-bottom:8px;"> Гранд-Финал</h4>
+          <div class="match-box" style="border-color:var(--gold);">
+            <div class="match-player winner" id="final0">#1 SirMullich (1540)</div>
+            <div class="match-player" id="final1">#2 ValeskaArch (1520)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-match" class="section">
+    <div class="card">
+      <h2>Комната матчмейкинга (FACEIT HotA)</h2>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:14px 0;">
+        <div>
+          <label style="font-size:12px; color:var(--muted);">Режим темпа игры:</label>
+          <select id="gameMode">
+            <option value="classic">Jebus Cross Classic (16+8+1)</option>
+            <option value="blitz">Jebus Cross Blitz (8+4+1)</option>
+            <option value="mirror">Mirror Jebus (Зеркальный)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px; color:var(--muted);">Бустер очков:</label>
+          <button class="btn btn-outline" style="width:100%;" onclick="this.innerText=' Жетон Двойного Эло АКТИВЕН'; this.style.borderColor='var(--gold)';">Активировать Жетон х2 Эло (1 шт.)</button>
+        </div>
+      </div>
+      <button class="btn" onclick="simulateMatch()"> Найти соперника по Эло</button>
+      <div id="matchRoom" style="display:none; margin-top:18px; padding:16px; background:#0b0e14; border:1px solid var(--gold); border-radius:10px;">
+        <h3 style="color:var(--gold);">Матч #408 найден! Пароль лобби HotA: <code>JC7749</code></h3>
+        <p style="font-size:13px; margin:6px 0;">Красный: <b>Fylqor (1245)</b> vs Синий: <b>GunnarLogistics (1195)</b>  Ставка торгов: <b>+2500 золота Красным</b></p>
+        <p style="font-size:12px; color:var(--muted);">Обязательно включите в лобби HotA галочку Защита сохранений от читеров! Для Золотой лиги зайдите в голосовой канал Discord матча.</p>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="file" accept=".gm1" style="max-width:260px;" />
+          <button class="btn" onclick="alert('Сейв .gm1 проверен античитом! День победы: 118. Начислено +21 Эло.')"> Загрузить сейв .gm1 и подтвердить победу</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="tab-donate" class="section">
+    <div class="grid-3">
+      <div class="card">
+        <span class="badge badge-gold">Назначение: Главный призовой фонд Золотой лиги</span>
+        <h3 style="margin:10px 0;">Пополнить призовой фонд турнира</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Минимальная сумма единоразового взноса  <b>200 ₽</b> (до 200 000 ₽ за один платеж). Количество пополнений не ограничено.</p>
+        <label style="font-size:12px; color:var(--muted);">Сумма взноса (от 200 до 200 000 ₽):</label>
+        <input type="number" id="fundInput" min="200" max="200000" value="1000" oninput="document.getElementById('fundSlider').value=this.value" style="margin:6px 0;" />
+        <input type="range" id="fundSlider" min="200" max="200000" step="100" value="1000" oninput="document.getElementById('fundInput').value=this.value" style="width:100%; margin-bottom:10px;" />
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+          <button class="btn btn-outline" onclick="setFund(200)">200 ₽</button>
+          <button class="btn btn-outline" onclick="setFund(1000)">1 000 ₽</button>
+          <button class="btn btn-outline" onclick="setFund(5000)">5 000 ₽</button>
+          <button class="btn btn-outline" onclick="setFund(25000)">25 000 ₽</button>
+          <button class="btn btn-outline" onclick="randomFund()"> Случайная сумма</button>
+        </div>
+        <button class="btn" style="width:100%;" onclick="goDonationAlertsFund()"> Пополнить фонд через DonationAlerts</button>
+        <div style="text-align:center; margin-top:8px;"><a href="#rules" onclick="switchTab('rules', document.querySelectorAll('.tab-btn')[5]); return false;" style="font-size:11px; color:var(--muted);">Правила распределения фонда в Регламенте</a></div>
+      </div>
+
+      <div class="card">
+        <h3>Активные зрительские челленджи (Bounty)</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Награда выплачивается первому игроку, загрузившему финальный сейв .gm1 с выполнением условий.</p>
+        <div class="match-box">
+          <div style="display:flex; justify-content:space-between;"><b>Победа на Инферно до 117 дня</b><span class="badge badge-gold">750 ₽</span></div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Заказчик: зритель DragonSlayer</div>
+        </div>
+        <div class="match-box">
+          <div style="display:flex; justify-content:space-between;"><b>Выиграть финал без Двери Измерений</b><span class="badge badge-gold">1 500 ₽</span></div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Заказчик: зритель Archangel_99</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-ref" class="section">
+    <div class="card">
+      <h2>Партнерская программа для игроков и стримеров</h2>
+      <p style="font-size:14px; color:var(--muted); margin:8px 0;">Приглашай друзей по личной ссылке: новичок получает <b>Щит калибровки</b> (переигровка 1 поражения в отборе) и <b>скидку 50% на первый билет в Бронзу (25 ₽ вместо 50 ₽)</b>, а ты  <b>Жетон Двойного Эло</b>. Стримеры получают <b>10%</b> со всех билетов своих зрителей.</p>
+      <div style="display:flex; gap:8px; max-width:500px; margin-top:12px;">
+        <input type="text" readonly value="https://github.io" />
+        <button class="btn" onclick="alert('Реферальная ссылка скопирована!')">Копировать</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-rules" class="section">
+    <div class="card" style="line-height:1.7;">
+      <h2 style="color:var(--gold); margin-bottom:10px;">ОФИЦИАЛЬНЫЙ РЕГЛАМЕНТ РЕЙТИНГОВОЙ ЛИГИ (HoMM3 HotA  Jebus Cross)</h2>
+      <p><b>1. Регистрация:</b> Участник указывает актуальный ник в лобби HotA и привязывает Telegram. Мультиаккаунты запрещены.</p>
+      <p style="margin-top:8px;"><b>2. Квалификация и Правило двух циклов:</b> Первые 10 матчей  бесплатная калибровка со скрытым Эло. После 10-й игры все игроки распределяются по местам в Бронзовую лигу. Билет каждой лиги действует 2 цикла (основной + Второй шанс). Топ-5 в конце цикла переходят выше (Бронза 1 нед. -> Серебро 3 нед. -> Золото 2 мес.). Игроки 6+ места на 2-м цикле вылетают на ступень ниже (Золото -> Серебро за 100 ₽, Серебро -> Бронза за 50 ₽, Бронза -> обратно в Квалификацию).</p>
+      <p style="margin-top:8px;"><b>3. Экономика (75% / 25%):</b> 75% от всех билетов (37.5 ₽ с Бронзы, 75 ₽ с Серебра, 112.5 ₽ с Золота) и 75% от всех зрительских донатов через DonationAlerts (единоразовый взнос от 200 ₽ до 200 000 ₽, количество пополнений не ограничено) поступают в призовой фонд Золотой лиги. 25% составляет сервисный сбор платформы (включая 10% партнерских отчислений стримерам). С зрительских челленджей (#челлендж, от 200 ₽) также удерживается сервисный сбор 25%, а 75% выплачивается выполнившему игроку. Распределение банка Золота: 1 место  50%, 2 место  25%, 3 место  15%, 4 место  10%.</p>
+      <p style="margin-top:8px;"><b>4. Настройки лобби HotA:</b> Шаблон Jebus Cross, таймер Classic (16+8+1) или Blitz (8+4+1), <b>Защита сохранений от читеров  ОБЯЗАТЕЛЬНО ВКЛЮЧЕНА</b>.</p>
+      <p style="margin-top:8px;"><b>5. Рестарты и баги:</b> Каждый игрок имеет право на 2 рестарта (111) до завершения первого дня. Рестарт после перехода на 112 день допускается только один и только в том случае, если игрок не брал ни одного рестарта 111. Любые баги игры запрещены.</p>
+      <p style="margin-top:8px;"><b>6. Античит и Discord:</b> Обязательна загрузка сейва .gm1 после победы. Использование ArtMoney и мапхаков карается пожизненным баном. В матчах Золотой лиги обязательна демонстрация экрана в закрытом голосовом канале матча в Discord.</p>
+    </div>
+  </div>
+</div>
+<div id="payModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); align-items:center; justify-content:center; z-index:100; padding:16px;">
+  <div class="card" style="max-width:420px; width:100%; border-color:var(--gold);">
+    <h3 id="modalTitle" style="color:var(--gold);">Покупка билета</h3>
+    <p style="font-size:13px; color:var(--muted); margin:8px 0;">Укажите ваш <b>точный никнейм на сайте / в HotA</b>, чтобы сервер автоматически активировал лигу сразу после оплаты в DonationAlerts:</p>
+    <input type="text" id="playerNickInput" placeholder="Ваш никнейм (например, Fylqor)" value="Fylqor" style="margin-bottom:10px;" />
+    <div style="font-size:13px; margin-bottom:12px;">
+      Сумма перевода: <b id="modalPrice">50 ₽</b><br/>
+      Текст сообщения (вставится автоматически): <code id="modalTag" style="color:var(--gold);">#БИЛЕТ_БРОНЗА</code>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" style="flex:1;" onclick="proceedToDA()">Перейти к оплате</button>
+      <button class="btn btn-outline" onclick="document.getElementById('payModal').style.display='none'">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    HoMM3 HotA: Jebus Cross League  <a href="#rules" onclick="switchTab('rules', document.querySelectorAll('.tab-btn')[5]); return false;">Официальный регламент и условия распределения призового фонда</a>
+  </div>
+</footer>
+
+<script>
+const API_URL = 'https://hota-jebus-league-api.onrender.com';
+const DA_LINK = 'https://www.donationalerts.com/r/fylqor';
+let currentTicket = { price: 50, tag: '#БИЛЕТ_БРОНЗА' };
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function openPayModal(title, price, tag) {
+  currentTicket = { price, tag };
+  document.getElementById('modalTitle').innerText = 'Билет: ' + title;
+  document.getElementById('modalPrice').innerText = price + ' ₽';
+  document.getElementById('modalTag').innerText = tag;
+  document.getElementById('payModal').style.display = 'flex';
+}
+
+function proceedToDA() {
+  const nick = document.getElementById('playerNickInput').value.trim() || 'Player';
+  const url = `${DA_LINK}?amount=${currentTicket.price}&username=${encodeURIComponent(nick)}&message=${encodeURIComponent(currentTicket.tag + ' ' + nick)}`;
+  window.open(url, '_blank');
+  document.getElementById('payModal').style.display = 'none';
+}
+
+function setFund(val) {
+  document.getElementById('fundInput').value = val;
+  document.getElementById('fundSlider').value = val;
+}
+
+function randomFund() {
+  const rnd = Math.floor(Math.random() * (200000 - 200 + 1)) + 200;
+  setFund(rnd);
+}
+
+function goDonationAlertsFund() {
+  let amt = Number(document.getElementById('fundInput').value);
+  if (amt < 200) amt = 200;
+  if (amt > 200000) amt = 200000;
+  const url = `${DA_LINK}?amount=${amt}&message=${encodeURIComponent('#ФОНД Пополнение призового фонда Золотой лиги')}`;
+  window.open(url, '_blank');
+}
+
+function simulateMatch() {
+  document.getElementById('matchRoom').style.display = 'block';
+}
+
+function pickSemi(slot, name) {
+  document.getElementById('semi' + slot).innerText = name;
+}
+
+function pickFinal(slot) {
+  const name = document.getElementById('semi' + slot).innerText;
+  document.getElementById('final' + (slot < 2 ? 0 : 1)).innerText = name;
+}
+
+fetch(API_URL + '/api/season/current')
+  .then(r => r.json())
+  .then(data => {
+    if (data?.season?.total_prize_pool && Number(data.season.total_prize_pool) > 0) {
+      document.getElementById('prizePoolDisplay').innerText = Number(data.season.total_prize_pool).toLocaleString('ru-RU') + ' ₽';
+    }
+  }).catch(() => {});
+</script>
+</body>
+</html>
+
+
