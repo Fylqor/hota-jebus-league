@@ -30,7 +30,7 @@ app.get('/api/season/current', async (req, res) => {
 
 function startDonationAlertsListener() {
   if (!process.env.DA_CENTRIFUGO_TOKEN) return;
-  const ws = new WebSocket('wss://https://donationalerts.com');
+  const ws = new WebSocket('wss://centrifugo.' + 'donationalerts.com' + '/connection/websocket');
 
   ws.on('open', () => {
     ws.send(JSON.stringify({ params: { token: process.env.DA_CENTRIFUGO_TOKEN }, id: 1 }));
@@ -166,3 +166,4 @@ cron.schedule('59 23 * * 0', () => processLeagueCycleEnd('bronze'), { timezone: 
 startDonationAlertsListener();
 if (tgBot) tgBot.launch().catch(console.error);
 app.listen(process.env.PORT || 3000, () => console.log('Server running'));
+
