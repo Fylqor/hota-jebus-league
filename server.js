@@ -13,7 +13,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
 const tgBot = process.env.TELEGRAM_BOT_TOKEN ? new Telegraf(process.env.TELEGRAM_BOT_TOKEN) : null;
 
 app.get('/', (req, res) => res.json({ status: 'ok', project: 'HoMM3 Jebus Cross League API' }));
@@ -205,6 +205,7 @@ if (tgBot) {
   tgBot.launch().catch(console.error);
 }
 app.listen(process.env.PORT || 3000, () => console.log('Server running'));
+
 
 
 
